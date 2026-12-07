@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf3e3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="設計時數登記">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23b4552d'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23faf3e3' font-family='sans-serif' font-weight='bold'%3E%E8%A8%AD%3C/text%3E%3C/svg%3E">
+<title>設計時數登記</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; background:#faf3e3; color:#33241a; font-family:-apple-system,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif; }
+  .wrap { max-width:520px; margin:0 auto; padding:20px 16px 48px; }
+  header { text-align:center; padding:10px 0 18px; }
+  header .logo { font-size:15px; letter-spacing:6px; color:#b4552d; font-weight:700; }
+  header h1 { margin:6px 0 2px; font-size:24px; font-weight:800; }
+  header p { margin:0; font-size:13px; color:#8a7460; }
+  .card { background:#fffdf8; border:1px solid #eee0c8; border-radius:20px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(120,80,30,.06); }
+  .label { font-size:13px; font-weight:700; color:#8a7460; margin:0 0 10px; letter-spacing:1px; }
+  input[type="date"] { width:100%; font-size:17px; padding:13px 14px; border:1.5px solid #e5d5b8; border-radius:14px; background:#fff; color:#33241a; -webkit-appearance:none; appearance:none; min-height:50px; }
+  .stores { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .store { border:1.5px solid #e5d5b8; background:#fff; border-radius:16px; padding:13px 10px; text-align:center; cursor:pointer; transition:all .15s; }
+  .store .zh { font-size:17px; font-weight:800; display:block; }
+  .store .en { font-size:11px; color:#a68d6f; display:block; margin-top:2px; }
+  .store.on { background:#b4552d; border-color:#b4552d; color:#fff; }
+  .store.on .en { color:#f3d9c8; }
+  .stepper { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .stepper button { width:56px; height:56px; border-radius:50%; border:1.5px solid #e5d5b8; background:#fff; font-size:26px; color:#b4552d; cursor:pointer; flex:none; }
+  .stepper button:active { background:#f7ead2; }
+  .stepper .val { font-size:30px; font-weight:800; text-align:center; flex:1; }
+  .stepper .val small { font-size:14px; color:#8a7460; font-weight:600; }
+  .chips { display:flex; gap:8px; margin-top:12px; }
+  .chips button { flex:1; padding:9px 0; border-radius:999px; border:1.5px solid #e5d5b8; background:#fff; font-size:14px; font-weight:700; color:#7a5c3e; cursor:pointer; }
+  .chips button:active { background:#f7ead2; }
+  textarea { width:100%; font-size:16px; padding:13px 14px; border:1.5px solid #e5d5b8; border-radius:14px; background:#fff; color:#33241a; min-height:74px; resize:vertical; font-family:inherit; }
+  .regline { font-size:13px; color:#8a7460; text-align:center; margin:2px 0 12px; }
+  .submit { width:100%; padding:17px; border:none; border-radius:16px; background:#b4552d; color:#fff; font-size:18px; font-weight:800; letter-spacing:2px; cursor:pointer; box-shadow:0 4px 14px rgba(180,85,45,.35); }
+  .submit:disabled { opacity:.55; }
+  .submit:active { transform:scale(.99); }
+  .ok { display:none; text-align:center; padding:26px 10px 8px; }
+  .ok .big { font-size:44px; line-height:1; }
+  .ok h2 { margin:10px 0 4px; font-size:20px; }
+  .ok p { margin:0 0 16px; font-size:14px; color:#8a7460; line-height:1.6; }
+  .ok button { padding:12px 26px; border-radius:999px; border:1.5px solid #b4552d; background:#fff; color:#b4552d; font-size:15px; font-weight:800; cursor:pointer; }
+  .recent h3 { margin:0 0 10px; font-size:15px; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; padding:9px 2px; border-bottom:1px dashed #eee0c8; font-size:14px; }
+  .row:last-child { border-bottom:none; }
+  .row .meta { color:#a68d6f; font-size:12px; }
+  .row .hrs { font-weight:800; color:#b4552d; white-space:nowrap; margin-left:10px; }
+  .empty { color:#a68d6f; font-size:14px; text-align:center; padding:8px 0; }
+  .err { color:#c0392b; font-size:13px; text-align:center; min-height:18px; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">HOJA</div>
+    <h1>設計時數登記</h1>
+    <p>做完一項設計就登記一筆，不用等到期末</p>
+  </header>
+
+  <div id="formArea">
+    <div class="card">
+      <p class="label">工作日期</p>
+      <input type="date" id="fDate">
+    </div>
+
+    <div class="card">
+      <p class="label">店別（薪水按店分開發）</p>
+      <div class="stores" id="fStores">
+        <div class="store" data-v="一店"><span class="zh">一店</span><span class="en">Hoja Mi-Sua</span></div>
+        <div class="store" data-v="二店"><span class="zh">二店</span><span class="en">HOJA Lamb</span></div>
+        <div class="store" data-v="三店"><span class="zh">三店</span><span class="en">HOJA DT</span></div>
+        <div class="store" data-v="便當店"><span class="zh">便當店</span><span class="en">Good Rice Bento</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="label">時數</p>
+      <div class="stepper">
+        <button type="button" id="minus">−</button>
+        <div class="val"><span id="hrsVal">1.00</span> <small>小時</small></div>
+        <button type="button" id="plus">＋</button>
+      </div>
+      <div class="chips">
+        <button type="button" data-h="0.5">0.5</button>
+        <button type="button" data-h="1">1</button>
+        <button type="button" data-h="2">2</button>
+        <button type="button" data-h="3">3</button>
+        <button type="button" data-h="4">4</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="label">工作內容</p>
+      <textarea id="fContent" placeholder="例如：三店菜單改版排版、聖誕海報設計…"></textarea>
+    </div>
+
+    <p class="regline">登記日期：<span id="regToday"></span>（自動記錄）<br>每期結束的週六前登記 → 進該期薪水；之後補登 → 順延下一期</p>
+    <button class="submit" id="btnSubmit">登記</button>
+    <div class="err" id="errMsg"></div>
+  </div>
+
+  <div class="card ok" id="okArea">
+    <div class="big">✅</div>
+    <h2>登記完成</h2>
+    <p id="okText"></p>
+    <button type="button" id="btnAgain">再登記一筆</button>
+  </div>
+
+  <div class="card recent">
+    <h3>最近登記</h3>
+    <div id="recentList"><div class="empty">載入中…</div></div>
+  </div>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbwUTJEJumrhNI86FyfOAWAyiLJSwoON4RSFyawtvYCv2HADrgibk4keJ6xPaS-O44XlAQ/exec";   // 部署時由 Apps Script /exec 網址取代
+const KEY = "nancy2026";
+const $ = id => document.getElementById(id);
+
+function torontoToday() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+$("fDate").value = torontoToday();
+$("fDate").max = torontoToday();
+$("regToday").textContent = torontoToday();
+
+// 店別選擇
+let store = "";
+$("fStores").addEventListener("click", e => {
+  const el = e.target.closest(".store"); if (!el) return;
+  document.querySelectorAll(".store").forEach(s => s.classList.remove("on"));
+  el.classList.add("on"); store = el.dataset.v;
+});
+
+// 時數步進（0.25 單位）
+let hrs = 1;
+function showHrs() { $("hrsVal").textContent = hrs.toFixed(2); }
+$("minus").onclick = () => { hrs = Math.max(0.25, +(hrs - 0.25).toFixed(2)); showHrs(); };
+$("plus").onclick  = () => { hrs = Math.min(24,   +(hrs + 0.25).toFixed(2)); showHrs(); };
+document.querySelectorAll(".chips button").forEach(b => b.onclick = () => { hrs = parseFloat(b.dataset.h); showHrs(); });
+showHrs();
+
+// 週期標籤（資訊用；正式結算以登記表彙總為準）
+function periodInfo(workDateStr, storeName) {
+  if (storeName === "便當店") return "便當店時數先累計，開始發薪後一併處理。";
+  const anchor = storeName === "一店" ? "2026-11-28" : "2026-12-05"; // A 週期 / B 週期結束週六
+  const a = new Date(anchor + "T12:00:00"), d = new Date(workDateStr + "T12:00:00");
+  const k = Math.ceil((d - a) / (14 * 864e5));
+  const end = new Date(a.getTime() + k * 14 * 864e5);
+  const start = new Date(end.getTime() - 13 * 864e5);
+  const fmt = x => x.toISOString().slice(0, 10);
+  const onTime = torontoToday() <= fmt(end);
+  return `這筆屬於 ${fmt(start)} ～ ${fmt(end)} 期，` + (onTime ? "進該期薪水。" : "已過該期登記截止，將順延到下一期發放。");
+}
+
+async function loadRecent() {
+  try {
+    const r = await fetch(API + "?k=" + KEY);
+    const j = await r.json();
+    if (!j.ok) throw 0;
+    const rows = j.rows || [];
+    $("recentList").innerHTML = rows.length ? rows.map(x =>
+      `<div class="row"><div>${x.date}・${x.store}<div class="meta">${x.content || ""}</div></div><div class="hrs">${(+x.hours).toFixed(2)}h</div></div>`
+    ).join("") : '<div class="empty">還沒有登記紀錄</div>';
+  } catch (e) { $("recentList").innerHTML = '<div class="empty">紀錄載入失敗，下拉重新整理再試</div>'; }
+}
+loadRecent();
+
+$("btnSubmit").onclick = async () => {
+  const date = $("fDate").value, content = $("fContent").value.trim();
+  $("errMsg").textContent = "";
+  if (!date)   { $("errMsg").textContent = "請選工作日期"; return; }
+  if (!store)  { $("errMsg").textContent = "請選店別"; return; }
+  if (!content){ $("errMsg").textContent = "請填工作內容"; return; }
+  const btn = $("btnSubmit"); btn.disabled = true; btn.textContent = "登記中…";
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ k: KEY, date, store, hours: hrs, content }) });
+    const j = await r.json();
+    if (!j.ok) throw 0;
+    $("okText").innerHTML = `${date}・${store}・${hrs.toFixed(2)} 小時<br>${content}<br>` + periodInfo(date, store);
+    $("formArea").style.display = "none"; $("okArea").style.display = "block";
+    loadRecent();
+  } catch (e) {
+    $("errMsg").textContent = "登記失敗，請檢查網路後再試一次";
+  }
+  btn.disabled = false; btn.textContent = "登記";
+};
+$("btnAgain").onclick = () => {
+  $("okArea").style.display = "none"; $("formArea").style.display = "block";
+  $("fContent").value = ""; window.scrollTo({ top: 0, behavior: "smooth" });
+};
+</script>
+</body>
+</html>
